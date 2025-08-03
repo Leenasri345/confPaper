@@ -1,0 +1,142 @@
+{% extends 'conference/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container py-5">
+    <h2 class="text-center mb-5 fw-bold text-primary">📊 Admin Dashboard</h2>
+
+    <div class="row g-4">
+        <!-- Submissions Chart -->
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center fw-bold">
+                    Submissions by Day
+                </div>
+                <div class="card-body">
+                    <canvas id="submissionsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acceptance Pie Chart -->
+        <div class="col-lg-6 col-md-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white text-center fw-bold">
+                    Acceptance Rate
+                </div>
+                <div class="card-body">
+                    <canvas id="acceptanceChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Most Active Reviewers -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-info text-white text-center fw-bold">
+                    Most Active Reviewers
+                </div>
+                <div class="card-body">
+                    <canvas id="reviewerChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN + Plugin -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
+<script>
+    Chart.register(ChartDataLabels);
+
+    // Submissions Chart
+    const submissionsChart = new Chart(document.getElementById('submissionsChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ submissions_by_day_keys|safe }},
+            datasets: [{
+                label: 'Total Submissions',
+                data: {{ submissions_by_day_values|safe }},
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderRadius: 5,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: true }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+
+    // Acceptance Pie Chart
+    const acceptanceChart = new Chart(document.getElementById('acceptanceChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Accepted', 'Rejected', 'Pending'],
+            datasets: [{
+                data: {{ acceptance_counts_json|safe }},
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.8)',
+                    'rgba(255, 99, 132, 0.8)',
+                    'rgba(255, 205, 86, 0.8)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                datalabels: {
+                    formatter: (val, ctx) => {
+                        const total = ctx.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                        return ((val / total) * 100).toFixed(1) + '%';
+                    },
+                    color: '#fff',
+                    font: { weight: 'bold', size: 14 }
+                },
+                tooltip: { enabled: true }
+            }
+        }
+    });
+
+    // Reviewer Activity Chart
+    const reviewerChart = new Chart(document.getElementById('reviewerChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ reviewer_names_json|safe }},
+            datasets: [{
+                label: 'Reviews Completed',
+                data: {{ reviewer_counts_json|safe }},
+                backgroundColor: 'rgba(153, 102, 255, 0.7)',
+                borderRadius: 5,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { enabled: true }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

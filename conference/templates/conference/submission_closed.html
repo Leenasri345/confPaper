@@ -1,0 +1,29 @@
+{% extends 'conference/base.html' %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <div class="alert alert-danger shadow-lg rounded text-center p-5">
+                <h2 class="fw-bold text-uppercase mb-3">🚫 Submissions Closed</h2>
+                <p class="lead mb-4">Thank you for your interest. Unfortunately, we are no longer accepting paper submissions.</p>
+
+                {% if deadline %}
+                <div class="bg-light p-3 rounded mb-3">
+                    <p class="mb-0">
+                        <strong>🗓️ Submission Deadline:</strong> {{ deadline }}
+                    </p>
+                </div>
+                {% endif %}
+
+                <a href="{% url 'home' %}" class="btn btn-outline-primary px-4 py-2 mt-2">
+                    ⬅️ Return to Home
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

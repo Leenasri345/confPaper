@@ -1,0 +1,85 @@
+{% extends 'conference/base.html' %}
+{% block content %}
+
+<div class="container my-5">
+    <h2 class="text-center fw-bold mb-4">📁 Your Submitted Papers</h2>
+
+    {% if papers %}
+        <div class="row g-4">
+            {% for paper in papers %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100 border-0">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ paper.title }}</h5>
+
+                            {% if paper.reviewer_comment %}
+                                <span class="badge bg-warning text-dark mb-2">🔔 Comment Available</span>
+                            {% endif %}
+
+                            <p class="mb-2"><strong>📝 Abstract:</strong> {{ paper.abstract }}</p>
+                            <p><strong>📌 Status:</strong> 
+                                <span class="badge 
+                                    {% if paper.status == 'accepted' %} bg-success 
+                                    {% elif paper.status == 'rejected' %} bg-danger 
+                                    {% else %} bg-secondary 
+                                    {% endif %}">
+                                    {{ paper.status|capfirst }}
+                                </span>
+                            </p>
+
+                            <a href="{{ paper.file.url }}" class="btn btn-outline-primary btn-sm mb-2" download>
+                                📥 Download Paper
+                            </a>
+
+                            {% if paper.review_score %}
+                                <p><strong>⭐ Score:</strong> {{ paper.review_score }} / 10</p>
+                            {% endif %}
+
+                            {% if paper.plagiarism_score %}
+                                {% if paper.plagiarism_score > 50 %}
+                                    <p class="text-danger">
+                                        ❌ <strong>Plagiarism Alert:</strong> {{ paper.plagiarism_score }}% similarity
+                                    </p>
+                                {% else %}
+                                    <p class="text-success">
+                                        ✅ <strong>Plagiarism Passed:</strong> {{ paper.plagiarism_score }}% similarity
+                                    </p>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if paper.reviewer_comment %}
+                                <p><strong>🗣 Reviewer Comment:</strong> {{ paper.reviewer_comment }}</p>
+                            {% endif %}
+
+                            {% if paper.reviews.all %}
+                                <div class="mt-3">
+                                    <h6 class="fw-semibold">📜 Review History:</h6>
+                                    <ul class="list-group list-group-flush">
+                                        {% for review in paper.reviews.all %}
+                                            <li class="list-group-item small">
+                                                <strong>Score:</strong> {{ review.score }}<br>
+                                                <strong>Comment:</strong> {{ review.comment }}<br>
+                                                <strong>Reviewer:</strong> {{ review.reviewer.username }}<br>
+                                                <strong>Date:</strong> {{ review.reviewed_at|date:"d M Y, h:i A" }}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            📭 No papers submitted yet.
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4">
+        <a href="/submit/" class="btn btn-success btn-lg">📤 Submit Another Paper</a>
+    </div>
+</div>
+
+{% endblock %}

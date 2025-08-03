@@ -1,0 +1,6 @@
+AI-Based Flood Prediction Using Machine Learning
+
+ABSTRACT:
+This paper explores the use of machine learning algorithms to predict floods in real-time based on weather patterns, river data, and soil conditions. A Random Forest model was trained on historical flood data to identify risk zones with over 90% accuracy. The system aims to support early disaster management responses and minimize human and material loss in flood-prone regions.
+
+Keywords: AI, Flood Prediction, Machine Learning, Random Forest

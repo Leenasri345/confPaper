@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Conference Paper System{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --accent-green: #28a745;
+      --accent-purple: #6f42c1;
+      --text-gray: #6c757d;
+      --bg-light: #f8f9fa;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg-light);
+      color: #212529;
+      font-size: 16px;
+      line-height: 1.7;
+      letter-spacing: 0.3px;
+      margin: 0;
+      padding: 0;
+    }
+
+    h1, h2, h3, h4, h5 {
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+    }
+
+    .navbar, .btn-primary {
+      background-color: var(--primary) !important;
+      border-color: var(--primary) !important;
+    }
+
+    .navbar-brand {
+      font-weight: 600;
+      font-size: 1.4rem;
+    }
+
+    .navbar-nav .nav-link {
+      padding: 0.6rem 1rem;
+      font-weight: 500;
+    }
+
+    main.container {
+      padding-top: 50px;
+      padding-bottom: 50px;
+    }
+
+    .container {
+      max-width: 1100px;
+    }
+
+    .card {
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-header {
+      font-weight: 600;
+      font-size: 1.1rem;
+      border-radius: 1rem 1rem 0 0;
+      padding: 1rem 1.5rem;
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn {
+      border-radius: 0.4rem;
+      font-weight: 500;
+      padding: 0.6rem 1.2rem;
+      letter-spacing: 0.3px;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-primary:hover {
+      background-color: #0b5ed7 !important;
+    }
+
+    footer {
+      background-color: #f1f3f5;
+      padding: 2rem 0;
+      margin-top: 80px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #6c757d;
+      box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Dark mode styles */
+    .dark-mode {
+      background-color: #121212 !important;
+      color: #e0e0e0 !important;
+    }
+
+    .dark-mode .navbar,
+    .dark-mode .btn-primary {
+      background-color: #000 !important;
+      border-color: #000 !important;
+    }
+
+    .dark-mode .card {
+      background-color: #1e1e1e !important;
+      border: 1px solid #444;
+    }
+
+    .dark-mode footer {
+      background-color: #1e1e1e !important;
+      color: #bbb;
+    }
+
+    .hover-scale {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hover-scale:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-switch {
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="/">ConfPaper</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <li class="nav-item"><a class="nav-link" href="/admin-dashboard/">Admin Dashboard</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="/submit/">Submit Paper</a></li>
+            <li class="nav-item"><a class="nav-link" href="/my-papers/">My Papers</a></li>
+          {% endif %}
+          <li class="nav-item"><a class="nav-link" href="/logout/">Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="/login/">Login</a></li>
+          <li class="nav-item"><a class="nav-link" href="/register/">Register</a></li>
+        {% endif %}
+        <!-- Dark Mode Toggle -->
+        <li class="nav-item d-flex align-items-center ms-3">
+          <div class="form-check form-switch text-white">
+            <input class="form-check-input" type="checkbox" id="darkSwitch">
+            <label class="form-check-label" for="darkSwitch">Dark Mode</label>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Success Messages -->
+{% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- Main Content -->
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="text-center text-muted mt-5">
+  &copy; 2025 <strong>ConfPaper</strong> · All rights reserved
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const switchToggle = document.getElementById('darkSwitch');
+  const body = document.body;
+
+  // Load saved mode
+  if (localStorage.getItem('dark-mode') === 'true') {
+    body.classList.add('dark-mode');
+    if (switchToggle) switchToggle.checked = true;
+  }
+
+  // Toggle dark mode
+  if (switchToggle) {
+    switchToggle.addEventListener('change', () => {
+      body.classList.toggle('dark-mode');
+      localStorage.setItem('dark-mode', body.classList.contains('dark-mode'));
+    });
+  }
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

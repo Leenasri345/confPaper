@@ -1,0 +1,24 @@
+{% extends 'conference/base.html' %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="card shadow-lg border-success">
+        <div class="card-header bg-success text-white text-center">
+            <h4>📄 Submission Receipt</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>📌 Title:</strong> {{ paper.title }}</p>
+            <p><strong>🧾 Abstract:</strong> {{ paper.abstract }}</p>
+            <p><strong>📅 Submitted on:</strong> {{ paper.submission_date|date:"F j, Y, g:i a" }}</p>
+
+            <a href="{{ paper.file.url }}" class="btn btn-outline-primary mt-3" download>
+                ⬇️ Download Submitted File
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-secondary mt-3 ms-2">
+                ⬅️ Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
